@@ -3,185 +3,1050 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Instrumen Uji 10 Pengguna - KRL Density MVP</title>
+  <title>RailSense — Uji Usability 5 Pengguna</title>
+  <link rel="stylesheet" href="../css/main.css">
   <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #ca8a04;
+      --warning-bg: #fef9c3;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f8fafc;
-      color: #0f172a;
-      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--slate-50);
+      color: var(--slate-900);
       line-height: 1.5;
+      margin: 0;
+      padding: 20px;
     }
-    .container {
-      max-width: 960px;
+
+    .container-page {
+      max-width: 1040px;
       margin: 0 auto;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 32px;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
     }
-    h1 {
-      margin-top: 0;
-      color: #0369a1;
-      border-bottom: 2px solid #0284c7;
-      padding-bottom: 10px;
-      font-size: 1.5rem;
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
     }
-    h2 {
-      color: #1e293b;
-      margin-top: 24px;
-      font-size: 1.2rem;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 6px;
-    }
-    .integrity-alert {
-      background: #fef2f2;
-      border: 1px solid #f87171;
-      border-left: 5px solid #dc2626;
-      border-radius: 6px;
-      padding: 16px;
-      margin: 20px 0;
-      color: #991b1b;
-      font-size: 0.95rem;
-    }
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-      background: #f1f5f9;
-      padding: 16px;
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 16px 0;
-      font-size: 0.88rem;
-    }
-    th, td {
-      border: 1px solid #cbd5e1;
-      padding: 8px 12px;
-      text-align: left;
-    }
-    th {
-      background: #0f172a;
-      color: #ffffff;
-    }
-    tr:nth-child(even) {
-      background: #f8fafc;
-    }
-    .text-center { text-align: center; }
-    .empty-cell {
-      color: #94a3b8;
-      font-style: italic;
-      text-align: center;
-    }
-    .formula-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 16px;
-      font-family: Consolas, monospace;
-      font-size: 0.95rem;
-      margin: 16px 0;
-    }
+
     .nav-back {
-      margin-bottom: 16px;
-      display: inline-block;
-      color: #0284c7;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--primary);
       text-decoration: none;
       font-weight: 600;
+      font-size: 0.95rem;
+      padding: 6px 12px;
+      background: #ffffff;
+      border: 1px solid var(--slate-300);
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .nav-back:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .page-header {
+      background: #ffffff;
+      border: 1px solid var(--slate-300);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .page-title {
+      margin: 0 0 8px 0;
+      color: var(--primary-dark);
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-subtitle {
+      color: var(--slate-600);
+      font-size: 0.95rem;
+      margin: 0 0 16px 0;
+    }
+
+    .info-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .info-tag {
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      padding: 4px 10px;
+      border-radius: 20px;
+      color: var(--slate-700);
+    }
+
+    .notification-toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--slate-900);
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(-20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .notification-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .notification-toast.toast-success {
+      background: #065f46;
+      border-left: 5px solid #10b981;
+    }
+    .notification-toast.toast-warning {
+      background: #854d0e;
+      border-left: 5px solid #facc15;
+    }
+
+    /* Tabs/Cards for Participants P01-P05 */
+    .participants-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .p-nav-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+    .p-nav-btn:hover {
+      border-color: var(--primary);
+    }
+    .p-nav-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .badge-status {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      width: fit-content;
+    }
+    .badge-pending {
+      background: var(--slate-200);
+      color: var(--slate-600);
+    }
+    .badge-completed {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    /* Form Card */
+    .form-card {
+      background: #ffffff;
+      border: 1px solid var(--slate-300);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      display: none;
+    }
+    .form-card.active {
+      display: block;
+    }
+
+    .form-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--slate-100);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .form-participant-title {
+      margin: 0;
+      font-size: 1.3rem;
+      color: var(--slate-800);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 680px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--slate-800);
+    }
+
+    .req {
+      color: var(--danger);
+      font-weight: bold;
+    }
+
+    .form-control {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--slate-900);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+    textarea.form-control {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--slate-200);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+    .btn-outline {
+      background: #ffffff;
+      border-color: var(--slate-300);
+      color: var(--slate-700);
+    }
+    .btn-outline:hover {
+      background: var(--slate-100);
+    }
+    .btn-danger {
+      background: #ffffff;
+      border-color: #fca5a5;
+      color: var(--danger);
+    }
+    .btn-danger:hover {
+      background: var(--danger-bg);
+    }
+
+    /* Rekapitulasi Section */
+    .recap-section {
+      background: #ffffff;
+      border: 1px solid var(--slate-300);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .recap-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--slate-100);
+      padding-bottom: 12px;
+    }
+
+    .recap-title {
+      margin: 0;
+      font-size: 1.3rem;
+      color: var(--slate-800);
+    }
+
+    .recap-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .summary-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--slate-800);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .stat-lbl {
+      font-size: 0.8rem;
+      color: var(--slate-600);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--slate-200);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    table.data-table th {
+      background: var(--slate-900);
+      color: #ffffff;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    table.data-table tbody tr:nth-child(even) {
+      background: var(--slate-50);
+    }
+    table.data-table tbody tr:hover {
+      background: #f8fafc;
+    }
+    .text-center { text-align: center !important; }
+    .text-muted { color: #94a3b8; font-style: italic; }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+        padding: 0;
+      }
+      .top-bar, .participants-nav, .form-actions, .recap-tools, .notification-toast {
+        display: none !important;
+      }
+      .form-card {
+        display: block !important;
+        break-inside: avoid;
+        border: 1px solid #ccc;
+        margin-bottom: 20px;
+      }
+      .container-page {
+        max-width: 100%;
+      }
+      .stat-card {
+        border: 1px solid #ccc;
+      }
+      table.data-table th {
+        background: #eee !important;
+        color: #000 !important;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <a href="../index.html" class="nav-back">&larr; Kembali ke Dashboard MVP</a>
-    <h1>Instrumen dan Protokol Pengujian 10 Pengguna</h1>
-    <p><strong>Sistem Informasi Kepadatan Gerbong KRL Yogyakarta–Solo (PRD MVP v4.1)</strong></p>
 
-    <div class="integrity-alert">
-      <strong>PERINGATAN INTEGRITAS AKADEMIK:</strong><br>
-      Lembar instrumen ini <strong>DIKOSONGKAN SECARA SAH</strong> sesuai mandat PRD v4.1 Lampiran B. Data partisipan P01–P10 dilarang difabrikasi atau diisi sebelum pengujian fisik dengan partisipan riil dilaksanakan di lapangan.
-    </div>
-
-    <div class="info-grid">
-      <div><strong>Trainset ID:</strong> SIM-TS-01</div>
-      <div><strong>Trip ID:</strong> SIM-TRIP-001 (Yogyakarta &rarr; Palur)</div>
-      <div><strong>Jumlah Gerbong:</strong> 6 Unit (K1 s.d. K6)</div>
-      <div><strong>Status Data:</strong> DATA SIMULASI / ASUMSI</div>
-    </div>
-
-    <h2>1. Lembar Observasi Partisipan (5 Pengguna Dosen &amp; 10 PRD)</h2>
-    <table>
-      <thead>
-        <tr>
-          <th class="text-center">ID Partisipan</th>
-          <th class="text-center">Pilihan Baseline (Sebelum)</th>
-          <th class="text-center">Pilihan Setelah Dashboard</th>
-          <th class="text-center">Q1: Arti Warna</th>
-          <th class="text-center">Q2: Gerbong Terlengang</th>
-          <th class="text-center">Q3: Gerbong Terpadat</th>
-          <th class="text-center">Q4: Real-Time vs Simulasi</th>
-          <th>Catatan Kualitatif</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td class="text-center"><strong>P01</strong> <small style="color:#0284c7;">(Uji 5 Dosen)</small></td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">Menunggu uji nyata</td></tr>
-        <tr><td class="text-center"><strong>P02</strong> <small style="color:#0284c7;">(Uji 5 Dosen)</small></td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">Menunggu uji nyata</td></tr>
-        <tr><td class="text-center"><strong>P03</strong> <small style="color:#0284c7;">(Uji 5 Dosen)</small></td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">Menunggu uji nyata</td></tr>
-        <tr><td class="text-center"><strong>P04</strong> <small style="color:#0284c7;">(Uji 5 Dosen)</small></td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">Menunggu uji nyata</td></tr>
-        <tr><td class="text-center"><strong>P05</strong> <small style="color:#0284c7;">(Uji 5 Dosen)</small></td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">Menunggu uji nyata</td></tr>
-        <tr><td class="text-center"><strong>P06</strong> <small style="color:#64748b;">(Ekstensi PRD)</small></td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">Menunggu uji nyata</td></tr>
-        <tr><td class="text-center"><strong>P07</strong> <small style="color:#64748b;">(Ekstensi PRD)</small></td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">Menunggu uji nyata</td></tr>
-        <tr><td class="text-center"><strong>P08</strong> <small style="color:#64748b;">(Ekstensi PRD)</small></td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">Menunggu uji nyata</td></tr>
-        <tr><td class="text-center"><strong>P09</strong> <small style="color:#64748b;">(Ekstensi PRD)</small></td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">Menunggu uji nyata</td></tr>
-        <tr><td class="text-center"><strong>P10</strong> <small style="color:#64748b;">(Ekstensi PRD)</small></td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">[ Kosong ]</td><td class="empty-cell">Menunggu uji nyata</td></tr>
-      </tbody>
-    </table>
-
-    <h2>2. Rekapitulasi Perubahan Distribusi Pilihan</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Nomor Gerbong</th>
-          <th class="text-center">Frekuensi Sebelum (f_pre)</th>
-          <th class="text-center">Frekuensi Sesudah (f_post)</th>
-          <th class="text-center">Perubahan (&Delta;f)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>K1</strong></td><td class="empty-cell">-</td><td class="empty-cell">-</td><td class="empty-cell">-</td></tr>
-        <tr><td><strong>K2</strong></td><td class="empty-cell">-</td><td class="empty-cell">-</td><td class="empty-cell">-</td></tr>
-        <tr><td><strong>K3</strong></td><td class="empty-cell">-</td><td class="empty-cell">-</td><td class="empty-cell">-</td></tr>
-        <tr><td><strong>K4</strong></td><td class="empty-cell">-</td><td class="empty-cell">-</td><td class="empty-cell">-</td></tr>
-        <tr><td><strong>K5</strong></td><td class="empty-cell">-</td><td class="empty-cell">-</td><td class="empty-cell">-</td></tr>
-        <tr><td><strong>K6</strong></td><td class="empty-cell">-</td><td class="empty-cell">-</td><td class="empty-cell">-</td></tr>
-        <tr style="font-weight: 700; background: #f1f5f9;">
-          <td>Total Partisipan</td>
-          <td class="text-center">10</td>
-          <td class="text-center">10</td>
-          <td class="text-center">0</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <h2>3. Formula Evaluasi Kuantitatif</h2>
-    <div class="formula-box">
-      <strong>Rata-rata Frekuensi per Gerbong (&mu;):</strong><br>
-      &mu; = &sum;(f_i) / 6 = 10 / 6 = 1.667<br><br>
-      <strong>Simpangan Baku Populasi (&sigma;):</strong><br>
-      &sigma; = sqrt( 1/6 * &sum;( (f_i - &mu;)^2 ) )<br><br>
-      <strong>Rentang Pilihan (Range):</strong><br>
-      Range = max(f_i) - min(f_i)
-    </div>
-
-    <p style="font-size: 0.85rem; color: #64748b;">
-      *Instrumen ini siap dicetak atau digunakan langsung dalam sesi pengujian fisik pengguna nyata pada tahap validasi lanjutan.
-    </p>
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="notification-toast">
+    <span id="toastIcon">💾</span>
+    <span id="toastMsg">Data berhasil disimpan</span>
   </div>
+
+  <div class="container-page">
+    <div class="top-bar">
+      <a href="../index.html" class="nav-back">
+        &larr; Kembali ke Dashboard RailSense
+      </a>
+      <div style="font-size: 0.85rem; color: var(--slate-600);">
+        Dokumen Acuan: <strong>Ekstensi PRD (Uji Usability 5 Pengguna)</strong>
+      </div>
+    </div>
+
+    <header class="page-header">
+      <h1 class="page-title">
+        <span>🚆 RailSense — Uji Usability 5 Pengguna</span>
+      </h1>
+      <p class="page-subtitle">
+        Instrumen pengujian interaktif evaluasi keterpahaman informasi kepadatan gerbong KRL (P01–P05) berbasis data tersimpan lokal.
+      </p>
+      <div class="info-tags">
+        <span class="info-tag"><strong>Trainset:</strong> SIM-TS-01</span>
+        <span class="info-tag"><strong>Trip:</strong> SIM-TRIP-001 (Yogyakarta &rarr; Palur)</span>
+        <span class="info-tag"><strong>Gerbong:</strong> 6 Unit (K1 s.d. K6)</span>
+        <span class="info-tag"><strong>Status:</strong> Data Simulasi / Asumsi</span>
+        <span class="info-tag"><strong>Peserta:</strong> 5 Partisipan (P01–P05)</span>
+      </div>
+    </header>
+
+    <!-- Navigasi Tab Peserta P01 - P05 -->
+    <nav class="participants-nav" id="participantsNav" aria-label="Daftar Peserta">
+      <!-- Generated via JS -->
+    </nav>
+
+    <!-- Form Cards P01 - P05 -->
+    <main id="formsContainer">
+      <!-- 5 Form cards generated or bound via JS -->
+    </main>
+
+    <!-- Bagian Rekapitulasi & Ekspor -->
+    <section class="recap-section" id="recapSection">
+      <div class="recap-header">
+        <div>
+          <h2 class="recap-title">📊 Rekapitulasi Hasil Uji Usability (P01–P05)</h2>
+          <div style="font-size: 0.85rem; color: var(--slate-600); margin-top: 4px;">
+            Statistik dan ringkasan pilihan partisipan berdasarkan data yang telah tersimpan.
+          </div>
+        </div>
+        <div class="recap-tools">
+          <button class="btn btn-outline" id="btnExportCsv" title="Unduh data dalam format CSV">
+            📥 Ekspor ke CSV
+          </button>
+          <button class="btn btn-outline" id="btnPrintReport" title="Cetak atau simpan sebagai PDF">
+            🖨️ Cetak / Print Laporan
+          </button>
+          <button class="btn btn-danger" id="btnResetAll" title="Reset seluruh data pengujian">
+            🗑️ Kosongkan Semua Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Statistik -->
+      <div class="summary-stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="statCompletedCount" style="color: var(--success);">0 / 5</div>
+          <div class="stat-lbl">Sudah Mengisi</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statPendingCount" style="color: var(--warning);">5</div>
+          <div class="stat-lbl">Belum Mengisi</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statPreConsistentCount">0</div>
+          <div class="stat-lbl">Perubahan Pilihan (Pre vs Post)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statSimAwareCount">0%</div>
+          <div class="stat-lbl">Paham Data Simulasi (Q4)</div>
+        </div>
+      </div>
+
+      <!-- Tabel Rekapitulasi Jawaban Peserta -->
+      <h3 style="font-size: 1.05rem; margin: 0 0 12px 0; color: var(--slate-800);">
+        Tabel Hasil Observasi Partisipan (P01–P05)
+      </h3>
+      <div class="table-container">
+        <table class="data-table" id="tableRecapDetail">
+          <thead>
+            <tr>
+              <th class="text-center" style="width: 70px;">ID</th>
+              <th class="text-center" style="width: 100px;">Status</th>
+              <th class="text-center" style="width: 110px;">Sebelum (Baseline)</th>
+              <th class="text-center" style="width: 110px;">Setelah Dashboard</th>
+              <th style="min-width: 180px;">Q1: Arti Warna</th>
+              <th class="text-center" style="width: 120px;">Q2: Terendah</th>
+              <th class="text-center" style="width: 120px;">Q3: Tertinggi</th>
+              <th style="min-width: 160px;">Q4: Simulasi vs Real</th>
+              <th style="min-width: 180px;">Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyRecapDetail">
+            <!-- Diisi via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tabel Distribusi Frekuensi Pilihan Gerbong -->
+      <h3 style="font-size: 1.05rem; margin: 24px 0 12px 0; color: var(--slate-800);">
+        Distribusi Pergeseran Gerbong (Sebelum vs Setelah Dashboard)
+      </h3>
+      <div class="table-container">
+        <table class="data-table" id="tableCarriageDistribution">
+          <thead>
+            <tr>
+              <th>Gerbong</th>
+              <th class="text-center">Frekuensi Sebelum (f_pre)</th>
+              <th class="text-center">Frekuensi Sesudah (f_post)</th>
+              <th class="text-center">Perubahan (&Delta;f)</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyCarriageDistribution">
+            <!-- Diisi via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      const STORAGE_KEY = 'RAILSENSE_USABILITY_TEST_5P';
+      const PARTICIPANTS = ['P01', 'P02', 'P03', 'P04', 'P05'];
+      const CARRIAGES = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'];
+      const SIMULATION_AWARE_OPTIONS = [
+        'Memahami bahwa data merupakan simulasi.',
+        'Mengira data merupakan data real-time.',
+        'Tidak mengetahui.'
+      ];
+
+      let currentActiveId = 'P01';
+
+      // Load data from localStorage
+      function loadAllData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          return JSON.parse(raw);
+        } catch (e) {
+          console.error('Error reading localStorage', e);
+          return {};
+        }
+      }
+
+      // Save data to localStorage
+      function saveAllData(data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+
+      // Helper show notification toast
+      function showToast(message, isSuccess = true) {
+        const toast = document.getElementById('toastNotification');
+        const msg = document.getElementById('toastMsg');
+        const icon = document.getElementById('toastIcon');
+
+        msg.textContent = message;
+        icon.textContent = isSuccess ? '✅' : '⚠️';
+        toast.className = 'notification-toast show ' + (isSuccess ? 'toast-success' : 'toast-warning');
+
+        setTimeout(() => {
+          toast.className = 'notification-toast';
+        }, 3200);
+      }
+
+      // Render Participant Nav Tabs
+      function renderNavTabs(storedData) {
+        const nav = document.getElementById('participantsNav');
+        nav.innerHTML = '';
+
+        PARTICIPANTS.forEach(id => {
+          const pData = storedData[id];
+          const isFilled = pData && pData.completed;
+
+          const btn = document.createElement('button');
+          btn.className = `p-nav-btn ${id === currentActiveId ? 'active' : ''}`;
+          btn.id = `nav-tab-${id}`;
+          btn.type = 'button';
+          btn.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span>Peserta ${id}</span>
+              <span class="badge-status ${isFilled ? 'badge-completed' : 'badge-pending'}">
+                ${isFilled ? 'Sudah Diisi' : 'Belum Diisi'}
+              </span>
+            </div>
+            <div style="font-size:0.75rem; color:var(--slate-600); font-weight:normal;">
+              ${isFilled ? `Pilihan: ${pData.carriageBefore} &rarr; ${pData.carriageAfter}` : 'Klik untuk mengisi'}
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            switchParticipant(id);
+          });
+
+          nav.appendChild(btn);
+        });
+      }
+
+      // Switch active participant form
+      function switchParticipant(id) {
+        currentActiveId = id;
+        document.querySelectorAll('.p-nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.id === `nav-tab-${id}`);
+        });
+        document.querySelectorAll('.form-card').forEach(card => {
+          card.classList.toggle('active', card.id === `card-${id}`);
+        });
+      }
+
+      // Render Form Cards P01 - P05
+      function renderForms(storedData) {
+        const container = document.getElementById('formsContainer');
+        container.innerHTML = '';
+
+        PARTICIPANTS.forEach(id => {
+          const pData = storedData[id] || {};
+          const isFilled = !!pData.completed;
+
+          const card = document.createElement('div');
+          card.className = `form-card ${id === currentActiveId ? 'active' : ''}`;
+          card.id = `card-${id}`;
+
+          card.innerHTML = `
+            <div class="form-header">
+              <h2 class="form-participant-title">
+                <span>📝 Form Pengujian Usability: <strong>Peserta ${id}</strong></span>
+              </h2>
+              <span class="badge-status ${isFilled ? 'badge-completed' : 'badge-pending'}" id="status-badge-${id}">
+                ${isFilled ? 'Sudah Diisi' : 'Belum Diisi'}
+              </span>
+            </div>
+
+            <form id="form-${id}">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="before-${id}">
+                    Pilihan gerbong sebelum menggunakan dashboard <span class="req">*</span>
+                  </label>
+                  <select id="before-${id}" class="form-control" required>
+                    <option value="">-- Pilih Gerbong (K1 - K6) --</option>
+                    ${CARRIAGES.map(c => `<option value="${c}" ${pData.carriageBefore === c ? 'selected' : ''}>Gerbong ${c}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="after-${id}">
+                    Pilihan gerbong setelah menggunakan dashboard <span class="req">*</span>
+                  </label>
+                  <select id="after-${id}" class="form-control" required>
+                    <option value="">-- Pilih Gerbong (K1 - K6) --</option>
+                    ${CARRIAGES.map(c => `<option value="${c}" ${pData.carriageAfter === c ? 'selected' : ''}>Gerbong ${c}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="q1-${id}">
+                  Jawaban Q1: Pemahaman arti warna indikator kepadatan (Hijau / Kuning / Merah) <span class="req">*</span>
+                </label>
+                <textarea id="q1-${id}" class="form-control" placeholder="Jelaskan pemahaman peserta terhadap arti masing-masing warna indikator..." required>${pData.q1Understanding || ''}</textarea>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="q2-${id}">
+                    Jawaban Q2: Gerbong dengan kepadatan terendah menurut dashboard <span class="req">*</span>
+                  </label>
+                  <select id="q2-${id}" class="form-control" required>
+                    <option value="">-- Pilih Gerbong Terendah --</option>
+                    ${CARRIAGES.map(c => `<option value="${c}" ${pData.q2Lowest === c ? 'selected' : ''}>Gerbong ${c}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="q3-${id}">
+                    Jawaban Q3: Gerbong dengan kepadatan tertinggi menurut dashboard <span class="req">*</span>
+                  </label>
+                  <select id="q3-${id}" class="form-control" required>
+                    <option value="">-- Pilih Gerbong Tertinggi --</option>
+                    ${CARRIAGES.map(c => `<option value="${c}" ${pData.q3Highest === c ? 'selected' : ''}>Gerbong ${c}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="q4-${id}">
+                  Jawaban Q4: Pemahaman peserta terhadap data simulasi <span class="req">*</span>
+                </label>
+                <select id="q4-${id}" class="form-control" required>
+                  <option value="">-- Pilih Status Pemahaman Data --</option>
+                  ${SIMULATION_AWARE_OPTIONS.map(opt => `<option value="${opt}" ${pData.q4SimulationAware === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="notes-${id}">
+                  Catatan atau Komentar Peserta
+                </label>
+                <textarea id="notes-${id}" class="form-control" placeholder="Tuliskan masukan kualitatif, kendala navigasi, atau catatan evaluasi tambahan...">${pData.notes || ''}</textarea>
+              </div>
+
+              <div class="form-actions">
+                ${isFilled ? `
+                  <button type="button" class="btn btn-outline" id="btn-clear-${id}">
+                    Batal Perubahan / Reset Peserta Ini
+                  </button>
+                ` : ''}
+                <button type="submit" class="btn btn-primary" id="btn-save-${id}">
+                  💾 Simpan Data Peserta ${id}
+                </button>
+              </div>
+            </form>
+          `;
+
+          container.appendChild(card);
+
+          // Handle form submit
+          const form = card.querySelector(`#form-${id}`);
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveParticipantForm(id);
+          });
+
+          // Handle single reset
+          const clearBtn = card.querySelector(`#btn-clear-${id}`);
+          if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+              if (confirm(`Hapus data tersimpan untuk Peserta ${id}?`)) {
+                clearParticipantData(id);
+              }
+            });
+          }
+        });
+      }
+
+      // Save participant data
+      function saveParticipantForm(id) {
+        const carriageBefore = document.getElementById(`before-${id}`).value;
+        const carriageAfter = document.getElementById(`after-${id}`).value;
+        const q1Understanding = document.getElementById(`q1-${id}`).value.trim();
+        const q2Lowest = document.getElementById(`q2-${id}`).value;
+        const q3Highest = document.getElementById(`q3-${id}`).value;
+        const q4SimulationAware = document.getElementById(`q4-${id}`).value;
+        const notes = document.getElementById(`notes-${id}`).value.trim();
+
+        // Validation check
+        if (!carriageBefore || !carriageAfter || !q1Understanding || !q2Lowest || !q3Highest || !q4SimulationAware) {
+          showToast('Harap lengkapi semua field wajib bertanda bintang (*)!', false);
+          return;
+        }
+
+        const data = loadAllData();
+        data[id] = {
+          participantId: id,
+          carriageBefore,
+          carriageAfter,
+          q1Understanding,
+          q2Lowest,
+          q3Highest,
+          q4SimulationAware,
+          notes,
+          completed: true,
+          updatedAt: new Date().toISOString()
+        };
+
+        saveAllData(data);
+        showToast(`Data Peserta ${id} berhasil disimpan ke LocalStorage!`, true);
+        refreshUI();
+      }
+
+      // Clear single participant
+      function clearParticipantData(id) {
+        const data = loadAllData();
+        delete data[id];
+        saveAllData(data);
+        showToast(`Data Peserta ${id} telah dihapus.`, true);
+        refreshUI();
+      }
+
+      // Refresh entire UI (nav, cards, recap)
+      function refreshUI() {
+        const data = loadAllData();
+        renderNavTabs(data);
+        renderForms(data);
+        renderRecap(data);
+      }
+
+      // Render Recap Section
+      function renderRecap(storedData) {
+        let completedCount = 0;
+        let choiceShiftCount = 0;
+        let simAwareCount = 0;
+
+        const carriagePreFreq = { K1: 0, K2: 0, K3: 0, K4: 0, K5: 0, K6: 0 };
+        const carriagePostFreq = { K1: 0, K2: 0, K3: 0, K4: 0, K5: 0, K6: 0 };
+
+        const tbodyDetail = document.getElementById('tbodyRecapDetail');
+        tbodyDetail.innerHTML = '';
+
+        PARTICIPANTS.forEach(id => {
+          const item = storedData[id];
+          const isFilled = item && item.completed;
+
+          if (isFilled) {
+            completedCount++;
+            if (item.carriageBefore !== item.carriageAfter) {
+              choiceShiftCount++;
+            }
+            if (item.q4SimulationAware === SIMULATION_AWARE_OPTIONS[0]) {
+              simAwareCount++;
+            }
+            if (carriagePreFreq[item.carriageBefore] !== undefined) {
+              carriagePreFreq[item.carriageBefore]++;
+            }
+            if (carriagePostFreq[item.carriageAfter] !== undefined) {
+              carriagePostFreq[item.carriageAfter]++;
+            }
+          }
+
+          const tr = document.createElement('tr');
+          if (isFilled) {
+            tr.innerHTML = `
+              <td class="text-center"><strong>${id}</strong></td>
+              <td class="text-center"><span class="badge-status badge-completed">Selesai</span></td>
+              <td class="text-center"><strong>${item.carriageBefore}</strong></td>
+              <td class="text-center"><strong style="color:var(--primary);">${item.carriageAfter}</strong></td>
+              <td>${escapeHtml(item.q1Understanding)}</td>
+              <td class="text-center">${item.q2Lowest}</td>
+              <td class="text-center">${item.q3Highest}</td>
+              <td><small>${escapeHtml(item.q4SimulationAware)}</small></td>
+              <td>${item.notes ? escapeHtml(item.notes) : '<span class="text-muted">-</span>'}</td>
+            `;
+          } else {
+            tr.innerHTML = `
+              <td class="text-center"><strong>${id}</strong></td>
+              <td class="text-center"><span class="badge-status badge-pending">Belum Diisi</span></td>
+              <td class="text-center text-muted">-</td>
+              <td class="text-center text-muted">-</td>
+              <td class="text-muted">Menunggu pengisian partisipan riil</td>
+              <td class="text-center text-muted">-</td>
+              <td class="text-center text-muted">-</td>
+              <td class="text-muted">-</td>
+              <td class="text-muted">-</td>
+            `;
+          }
+          tbodyDetail.appendChild(tr);
+        });
+
+        // Update Stat Cards
+        document.getElementById('statCompletedCount').textContent = `${completedCount} / 5`;
+        document.getElementById('statPendingCount').textContent = `${5 - completedCount}`;
+        document.getElementById('statPreConsistentCount').textContent = `${choiceShiftCount} Peserta`;
+        const awarePercent = completedCount > 0 ? Math.round((simAwareCount / completedCount) * 100) : 0;
+        document.getElementById('statSimAwareCount').textContent = `${awarePercent}%`;
+
+        // Render carriage distribution
+        const tbodyCarriage = document.getElementById('tbodyCarriageDistribution');
+        tbodyCarriage.innerHTML = '';
+
+        let totalPre = 0;
+        let totalPost = 0;
+
+        CARRIAGES.forEach(c => {
+          const pre = carriagePreFreq[c];
+          const post = carriagePostFreq[c];
+          const diff = post - pre;
+          totalPre += pre;
+          totalPost += post;
+
+          let diffDisplay = diff.toString();
+          if (diff > 0) diffDisplay = `+${diff}`;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>Gerbong ${c}</strong></td>
+            <td class="text-center">${pre}</td>
+            <td class="text-center">${post}</td>
+            <td class="text-center" style="font-weight:600; color:${diff > 0 ? 'var(--success)' : diff < 0 ? 'var(--danger)' : 'inherit'};">
+              ${diffDisplay}
+            </td>
+          `;
+          tbodyCarriage.appendChild(tr);
+        });
+
+        const trTotal = document.createElement('tr');
+        trTotal.style.fontWeight = 'bold';
+        trTotal.style.backgroundColor = 'var(--slate-100)';
+        trTotal.innerHTML = `
+          <td>Total Pilihan Tersimpan</td>
+          <td class="text-center">${totalPre}</td>
+          <td class="text-center">${totalPost}</td>
+          <td class="text-center">0</td>
+        `;
+        tbodyCarriage.appendChild(trTotal);
+      }
+
+      function escapeHtml(text) {
+        if (!text) return '';
+        const map = {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;'
+        };
+        return text.replace(/[&<>"']/g, m => map[m]);
+      }
+
+      // Export CSV
+      function exportToCsv() {
+        const data = loadAllData();
+        const headers = [
+          'ID_Peserta',
+          'Status',
+          'Pilihan_Sebelum',
+          'Pilihan_Setelah',
+          'Q1_Arti_Warna',
+          'Q2_Gerbong_Terendah',
+          'Q3_Gerbong_Tertinggi',
+          'Q4_Pemahaman_Simulasi',
+          'Catatan_Kualitatif',
+          'Terakhir_Diperbarui'
+        ];
+
+        const rows = [headers.join(',')];
+
+        PARTICIPANTS.forEach(id => {
+          const item = data[id];
+          if (item && item.completed) {
+            rows.push([
+              `"${id}"`,
+              '"Sudah Diisi"',
+              `"${item.carriageBefore}"`,
+              `"${item.carriageAfter}"`,
+              `"${(item.q1Understanding || '').replace(/"/g, '""')}"`,
+              `"${item.q2Lowest}"`,
+              `"${item.q3Highest}"`,
+              `"${(item.q4SimulationAware || '').replace(/"/g, '""')}"`,
+              `"${(item.notes || '').replace(/"/g, '""')}"`,
+              `"${item.updatedAt || ''}"`
+            ].join(','));
+          } else {
+            rows.push([
+              `"${id}"`,
+              '"Belum Diisi"',
+              '""',
+              '""',
+              '""',
+              '""',
+              '""',
+              '""',
+              '""',
+              '""'
+            ].join(','));
+          }
+        });
+
+        const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(rows.join('\n'));
+        const link = document.createElement('a');
+        link.setAttribute('href', csvContent);
+        link.setAttribute('download', `RailSense_Usability_5_Pengguna_${new Date().toISOString().slice(0,10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('File CSV berhasil diunduh!', true);
+      }
+
+      // Bind global events
+      document.addEventListener('DOMContentLoaded', () => {
+        refreshUI();
+
+        document.getElementById('btnExportCsv').addEventListener('click', exportToCsv);
+        document.getElementById('btnPrintReport').addEventListener('click', () => {
+          window.print();
+        });
+
+        document.getElementById('btnResetAll').addEventListener('click', () => {
+          if (confirm('Apakah Anda yakin ingin MENGOSONGKAN seluruh data 5 peserta (P01–P05)? Tindakan ini tidak dapat dibatalkan.')) {
+            localStorage.removeItem(STORAGE_KEY);
+            showToast('Seluruh data pengujian berhasil dikosongkan.', true);
+            refreshUI();
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

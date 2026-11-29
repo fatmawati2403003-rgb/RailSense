@@ -13,8 +13,8 @@
   'use strict';
 
   return Object.freeze({
-    APP_NAME: 'KRLoom',
-    SYSTEM_NAME: 'KRLoom — Sistem Monitoring Kepadatan Gerbong KRL Yogyakarta–Solo',
+    APP_NAME: 'RailSense',
+    SYSTEM_NAME: 'RailSense — Sistem Monitoring Kepadatan Gerbong KRL Yogyakarta–Solo',
     DISCLAIMER_TEXT: 'SIMULASI / ASUMSI — BUKAN DATA REAL-TIME KRL',
     SOURCE_TYPE: 'SIMULATION / ASSUMPTION',
     TIMEZONE: 'Asia/Jakarta',

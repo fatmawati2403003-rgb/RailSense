@@ -1,5 +1,5 @@
 /**
- * KRLoom - Application Bootstrap (Revisi Sesuai Masukan Dosen 23-11)
+ * RailSense - Application Bootstrap (Revisi Sesuai Masukan Dosen 23-11)
  * Dokumen Acuan: PRD MVP Versi 4.1 & Lembar Catatan Revisi Dosen MTJ 3A
  */
 (function (root) {
