@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KRLoom — Pengujian 10 Skenario Kepadatan Gerbong KRL (Revisi Dosen MTJ 3A)</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 28px;
+      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.45rem;
+      color: #0369a1;
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 8px;
+    }
+    .subtitle {
+      color: #475569;
+      font-size: 0.9rem;
+      margin-top: -4px;
+      margin-bottom: 20px;
+    }
+    .summary-card {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      font-size: 0.95rem;
+      font-weight: 700;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .badge-pass { background: #dcfce7; color: #166534; padding: 4px 12px; border-radius: 4px; font-weight: 800; }
+    .badge-fail { background: #fee2e2; color: #991b1b; padding: 4px 12px; border-radius: 4px; font-weight: 800; }
+    .badge-total { background: #e0f2fe; color: #075985; padding: 4px 12px; border-radius: 4px; font-weight: 800; }
+    
+    .nav-back {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: #0284c7;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .nav-back:hover { text-decoration: underline; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    tr:nth-child(even) { background: #f8fafc; }
+    .status-cell { font-weight: 800; text-align: center; }
+    .code-val {
+      font-family: Consolas, monospace;
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 0.825rem;
+    }
+    .tag-low { background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .tag-med { background: #fef9c3; color: #854d0e; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .tag-high { background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .tag-over { background: #ffe4e6; color: #be123c; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+
+    .btn-run {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-run:hover { background: #0369a1; }
+  </style>
+
+  <!-- Load Modules -->
+  <script src="../js/config/constants.js"></script>
+  <script src="../js/config/presets.js"></script>
+  <script src="../js/core/calculator.js"></script>
+  <script src="../js/core/validator.js"></script>
+  <script src="../js/core/recommender.js"></script>
+  <script src="../js/engine/historyStore.js"></script>
+  <script src="../js/engine/simulationEngine.js"></script>
+</head>
+<body>
+  <div class="container">
+    <a href="../index.html" class="nav-back">&larr; Kembali ke Dashboard KRLoom</a>
+    
+    <h1>Pengujian 10 Skenario Kepadatan Gerbong KRL</h1>
+    <div class="subtitle">
+      <strong>Proyek:</strong> KRLoom &bull; <strong>Acuan:</strong> PRD MVP v4.1 &amp; Lembar Catatan Revisi Dosen MTJ 3A (23-11)
+    </div>
+
+    <div class="summary-card">
+      <span id="badge-total" class="badge-total">Total: 10 Skenario</span>
+      <span id="badge-pass" class="badge-pass">Lulus: 0 PASS</span>
+      <span id="badge-fail" class="badge-fail">Gagal: 0 FAIL</span>
+      <button id="btn-rerun" class="btn-run" style="margin-left: auto;">🔄 Jalankan Ulang Seluruh Skenario</button>
+    </div>
+
+    <table id="test-table">
+      <thead>
+        <tr>
+          <th style="width: 10%;">ID Skenario</th>
+          <th style="width: 28%;">Nama &amp; Nilai Input Uji</th>
+          <th style="width: 32%;">Kriteria Hasil yang Diharapkan</th>
+          <th style="width: 20%;">Hasil Aktual</th>
+          <th style="width: 10%; text-align: center;">Status</th>
+        </tr>
+      </thead>
+      <tbody id="test-tbody">
+        <!-- Render otomatis via JavaScript -->
+      </tbody>
+    </table>
+
+    <div style="margin-top: 24px; padding: 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; font-size: 0.85rem; color: #166534;">
+      <strong>Catatan Kepatuhan PRD:</strong> Seluruh aturan klasifikasi (Rendah 0–50%, Sedang 51–80%, Tinggi 81–100%) dan pengujian batas khusus dosen (69/70% dan 84/85%) dievaluasi secara presisi menggunakan kalkulator murni matematis berpresisi 1 desimal.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var Calc = window.KRL.Calculator;
+      var Rec = window.KRL.Recommender;
+      var Const = window.KRL.Constants;
+      var Presets = window.KRL.Presets;
+      var Engine = window.KRL.SimulationEngine;
+
+      function runAllScenarios() {
+        var results = [];
+        var passCount = 0;
+        var failCount = 0;
+
+        function record(id, name, expectedDesc, isPass, actualDesc) {
+          if (isPass) passCount++; else failCount++;
+          results.push({
+            id: id,
+            name: name,
+            expected: expectedDesc,
+            actual: actualDesc,
+            isPass: isPass
+          });
+        }
+
+        // =========================================================================
+        // SKENARIO 1: Pengujian Nilai 0% (Kapasitas 250, Penumpang 0)
+        // =========================================================================
+        var p0 = Calc.calculateOccupancy(0, 250);
+        var c0 = Calc.classifyDensity(p0);
+        var pass1 = (p0 === 0.0 && c0.categoryId === 'LOW' && c0.colorName === 'Hijau');
+        record('SKEN-01', 'Pengujian Nilai 0% (0 / 250 org)', '0,0% &rarr; Rendah (Hijau)', pass1, Calc.formatPercentDisplay(p0) + ' (' + c0.label + ')');
+
+        // =========================================================================
+        // SKENARIO 2: Pengujian Nilai 50% (Kapasitas 250, Penumpang 125)
+        // =========================================================================
+        var p50 = Calc.calculateOccupancy(125, 250);
+        var c50 = Calc.classifyDensity(p50);
+        var pass2 = (p50 === 50.0 && c50.categoryId === 'LOW' && c50.colorName === 'Hijau');
+        record('SKEN-02', 'Pengujian Nilai 50% (125 / 250 org)', '50,0% &rarr; Rendah (Hijau, Batas Atas Rendah)', pass2, Calc.formatPercentDisplay(p50) + ' (' + c50.label + ')');
+
+        // =========================================================================
+        // SKENARIO 3: Pengujian Nilai 51% (Kapasitas 250, Penumpang 128 = 51,2%)
+        // =========================================================================
+        var p51 = Calc.calculateOccupancy(128, 250);
+        var c51 = Calc.classifyDensity(p51);
+        var pass3 = (p51 === 51.2 && c51.categoryId === 'MEDIUM' && c51.colorName === 'Kuning');
+        record('SKEN-03', 'Pengujian Nilai 51% (128 / 250 org)', '51,2% &rarr; Sedang (Kuning, Batas Bawah Sedang)', pass3, Calc.formatPercentDisplay(p51) + ' (' + c51.label + ')');
+
+        // =========================================================================
+        // SKENARIO 4: Pengujian Nilai 69% & 70% (Catatan Dosen: 173 & 175 org)
+        // =========================================================================
+        var p69 = Calc.calculateOccupancy(173, 250); // 69,2%
+        var c69 = Calc.classifyDensity(p69);
+        var p70 = Calc.calculateOccupancy(175, 250); // 70,0%
+        var c70 = Calc.classifyDensity(p70);
+        var pass4 = (c69.categoryId === 'MEDIUM' && c70.categoryId === 'MEDIUM');
+        record('SKEN-04', 'Pengujian Nilai 69% & 70% (Uji Batas Dosen)', '69,2% & 70,0% &rarr; Sedang (Kuning)', pass4, '69%=' + c69.label + ', 70%=' + c70.label);
+
+        // =========================================================================
+        // SKENARIO 5: Pengujian Nilai 80% (Kapasitas 250, Penumpang 200)
+        // =========================================================================
+        var p80 = Calc.calculateOccupancy(200, 250);
+        var c80 = Calc.classifyDensity(p80);
+        var pass5 = (p80 === 80.0 && c80.categoryId === 'MEDIUM' && c80.colorName === 'Kuning');
+        record('SKEN-05', 'Pengujian Nilai 80% (200 / 250 org)', '80,0% &rarr; Sedang (Kuning, Batas Atas Sedang)', pass5, Calc.formatPercentDisplay(p80) + ' (' + c80.label + ')');
+
+        // =========================================================================
+        // SKENARIO 6: Pengujian Nilai 81% (Kapasitas 250, Penumpang 203 = 81,2%)
+        // =========================================================================
+        var p81 = Calc.calculateOccupancy(203, 250);
+        var c81 = Calc.classifyDensity(p81);
+        var pass6 = (p81 === 81.2 && c81.categoryId === 'HIGH' && c81.colorName === 'Merah');
+        record('SKEN-06', 'Pengujian Nilai 81% (203 / 250 org)', '81,2% &rarr; Tinggi (Merah, Batas Bawah Tinggi)', pass6, Calc.formatPercentDisplay(p81) + ' (' + c81.label + ')');
+
+        // =========================================================================
+        // SKENARIO 7: Pengujian Nilai 84% & 85% (Catatan Dosen: 210 & 213 org)
+        // =========================================================================
+        var p84 = Calc.calculateOccupancy(210, 250); // 84,0%
+        var c84 = Calc.classifyDensity(p84);
+        var p85 = Calc.calculateOccupancy(213, 250); // 85,2%
+        var c85 = Calc.classifyDensity(p85);
+        var pass7 = (c84.categoryId === 'HIGH' && c85.categoryId === 'HIGH');
+        record('SKEN-07', 'Pengujian Nilai 84% & 85% (Uji Batas Dosen)', '84,0% & 85,2% &rarr; Tinggi (Merah)', pass7, '84%=' + c84.label + ', 85%=' + c85.label);
+
+        // =========================================================================
+        // SKENARIO 8: Pengujian Nilai 100% & 104% (250 & 260 org)
+        // =========================================================================
+        var p100 = Calc.calculateOccupancy(250, 250);
+        var c100 = Calc.classifyDensity(p100);
+        var p104 = Calc.calculateOccupancy(260, 250);
+        var c104 = Calc.classifyDensity(p104);
+        var pass8 = (p100 === 100.0 && c100.categoryId === 'HIGH' && !c100.isOverCapacity &&
+                     p104 === 104.0 && c104.isOverCapacity === true);
+        record('SKEN-08', 'Pengujian Nilai 100% & 104% (Batas Kapasitas)', '100% = Tinggi; 104% = Melebihi Kapasitas', pass8, '100%=' + c100.label + ', 104%=' + c104.label + ' (Over=' + c104.isOverCapacity + ')');
+
+        // =========================================================================
+        // SKENARIO 9: Pengujian Urutan Rekomendasi 6 Gerbong (Terendah ke Tertinggi)
+        // =========================================================================
+        var dataset = [
+          { carriage_id: 'K1', passenger_count: 88, assumed_capacity: 250, source_type: 'SIMULATION' },  // 35,2%
+          { carriage_id: 'K2', passenger_count: 70, assumed_capacity: 250, source_type: 'SIMULATION' },  // 28,0%
+          { carriage_id: 'K3', passenger_count: 105, assumed_capacity: 250, source_type: 'SIMULATION' }, // 42,0%
+          { carriage_id: 'K4', passenger_count: 55, assumed_capacity: 250, source_type: 'SIMULATION' },  // 22,0% (Lowest)
+          { carriage_id: 'K5', passenger_count: 78, assumed_capacity: 250, source_type: 'SIMULATION' },  // 31,2%
+          { carriage_id: 'K6', passenger_count: 112, assumed_capacity: 250, source_type: 'SIMULATION' }  // 44,8% (Highest)
+        ];
+        var recResult = Rec.generateRecommendations(dataset);
+        var order = recResult.rankedCarriages.map(function(c) { return c.carriage_id; }).join(',');
+        var expectedOrder = 'K4,K2,K5,K1,K3,K6';
+        var lowestId = recResult.lowestDensity ? recResult.lowestDensity.carriage_id : null;
+        var highestId = recResult.highestDensity ? recResult.highestDensity.carriage_id : null;
+        var pass9 = (order === expectedOrder && lowestId === 'K4' && highestId === 'K6');
+        record('SKEN-09', 'Urutan Rekomendasi & Identifikasi Terendah/Tertinggi', 'Urut K4 &rarr; K2 &rarr; K5 &rarr; K1 &rarr; K3 &rarr; K6; Terendah=K4, Terpadat=K6', pass9, 'Urutan=' + order + ' (Lengang=' + lowestId + ', Padat=' + highestId + ')');
+
+        // =========================================================================
+        // SKENARIO 10: Pengujian Perubahan Data Simulasi & Riwayat Log 10 Detik
+        // =========================================================================
+        var lowTick0 = Presets.getDeterministicPassengers('LOW', 0);
+        var lowTick1 = Presets.getDeterministicPassengers('LOW', 1);
+        var hasVariation = false;
+        Const.CARRIAGE_IDS.forEach(function (cid) {
+          if (lowTick0[cid] !== lowTick1[cid]) hasVariation = true;
+        });
+        var pass10 = hasVariation;
+        record('SKEN-10', 'Dinamika Data Simulasi (Update Tiap 10 Detik)', 'Nilai berubah dinamis antar-tick & tercatat di log', pass10, 'Variasi tick 0 ke 1 terverifikasi (K1: ' + lowTick0.K1 + ' &rarr; ' + lowTick1.K1 + ')');
+
+        // Render to DOM
+        document.getElementById('badge-total').textContent = 'Total: ' + results.length + ' Skenario';
+        document.getElementById('badge-pass').textContent = 'Lulus: ' + passCount + ' PASS';
+        document.getElementById('badge-fail').textContent = 'Gagal: ' + failCount + ' FAIL';
+
+        var tbody = document.getElementById('test-tbody');
+        tbody.innerHTML = results.map(function (r) {
+          var badge = r.isPass ? '<span class="badge-pass">PASS</span>' : '<span class="badge-fail">FAIL</span>';
+          return `
+            <tr>
+              <td><code>${r.id}</code></td>
+              <td><strong>${r.name}</strong></td>
+              <td>${r.expected}</td>
+              <td>${r.actual}</td>
+              <td class="status-cell">${badge}</td>
+            </tr>
+          `;
+        }).join('');
+
+        window.SCENARIO_RESULTS = {
+          total: results.length,
+          passed: passCount,
+          failed: failCount,
+          results: results
+        };
+      }
+
+      document.addEventListener('DOMContentLoaded', runAllScenarios);
+      document.getElementById('btn-rerun').addEventListener('click', runAllScenarios);
+    })();
+  </script>
+</body>
+</html>

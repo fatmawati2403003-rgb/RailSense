@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Laporan Tahap 5: Final Quality Control dan Serah Terima MVP</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm 12mm 12mm 12mm;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 8pt;
+      line-height: 1.35;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+    .header-box {
+      border: 1px solid #0284c7;
+      border-left: 6px solid #0284c7;
+      background: #f0f9ff;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .header-box h1 {
+      font-size: 12pt;
+      color: #0369a1;
+      margin: 0 0 2px 0;
+      font-weight: 700;
+    }
+    .header-box h2 {
+      font-size: 9pt;
+      color: #0f172a;
+      margin: 0 0 4px 0;
+      font-weight: 600;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 130px 1fr 130px 1fr;
+      row-gap: 2px;
+      column-gap: 8px;
+      font-size: 7.5pt;
+    }
+    .meta-label { font-weight: 600; color: #475569; }
+    .meta-value { color: #0f172a; }
+    .badge-status {
+      display: inline-block;
+      padding: 2px 6px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      border-radius: 4px;
+      font-size: 7.5pt;
+      border: 1px solid #bbf7d0;
+    }
+    h2.section-title {
+      font-size: 9.5pt;
+      color: #0f172a;
+      border-bottom: 1.5px solid #0284c7;
+      padding-bottom: 2px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-weight: 700;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 4px 0; text-align: justify; }
+    ul, ol { margin: 0 0 4px 0; padding-left: 16px; }
+    li { margin-bottom: 2px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4px 0 6px 0;
+      font-size: 7.2pt;
+      page-break-inside: auto;
+    }
+    tr { page-break-inside: avoid; }
+    th {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 600;
+      text-align: left;
+      padding: 3px 5px;
+      border: 1px solid #334155;
+    }
+    td {
+      padding: 3px 5px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    .tag {
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 600;
+      font-size: 6.8pt;
+    }
+    .tag-pass { background: #dcfce7; color: #166534; }
+    .tag-blue { background: #e0f2fe; color: #0369a1; }
+    .tag-warn { background: #fef3c7; color: #92400e; }
+    .callout {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 4px;
+      margin: 5px 0;
+      font-size: 7.2pt;
+    }
+    .callout-blue {
+      border-color: #7dd3fc;
+      background: #f0f9ff;
+      border-left: 4px solid #0284c7;
+    }
+    .callout-amber {
+      border-color: #fde68a;
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+    }
+    .callout-green {
+      border-color: #86efac;
+      background: #f0fdf4;
+      border-left: 4px solid #16a34a;
+    }
+    .page-break { page-break-before: always; }
+    code {
+      font-family: Consolas, monospace;
+      font-size: 7pt;
+      background: #f1f5f9;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER DOKUMEN -->
+  <div class="header-box">
+    <h1>LAPORAN EKSEKUSI TAHAP 5 (FINAL SERAH TERIMA)</h1>
+    <h2>Final Quality Control dan Serah Terima MVP KRL Yogyakarta–Solo</h2>
+    <div class="meta-grid">
+      <div class="meta-label">Proyek Acuan:</div>
+      <div class="meta-value">PRD MVP Versi 4.1 (22 November 2026)</div>
+      <div class="meta-label">Status Verifikasi:</div>
+      <div class="meta-value"><span class="badge-status">SIAP SERAH TERIMA KE QC</span></div>
+
+      <div class="meta-label">Eksekutor:</div>
+      <div class="meta-value">Antigravity (Software Developer)</div>
+      <div class="meta-label">Quality Control:</div>
+      <div class="meta-value">ChatGPT (Independent QC)</div>
+
+      <div class="meta-label">Project Owner:</div>
+      <div class="meta-value">Alycia Rosa (2403003) & Tia Avionita (2403017)</div>
+      <div class="meta-label">Identitas Sistem:</div>
+      <div class="meta-value">Trainset: SIM-TS-01 | Trip: SIM-TRIP-001 | Arah: Yogya &rarr; Palur</div>
+    </div>
+  </div>
+
+  <!-- 1. IDENTITAS PROYEK DAN VERSI PRD -->
+  <h2 class="section-title">1. Identitas Proyek dan Versi Dokumen Acuan</h2>
+  <p>
+    Sistem Informasi Kepadatan Gerbong KRL Yogyakarta–Solo merupakan aplikasi web simulasi yang dikembangkan sebagai tugas akademik demonstrasi konsep berdasarkan <strong>PRD MVP Versi 4.1</strong> tertanggal 22 November 2026. Prototipe ini secara tegas berstatus <strong>SIMULASI / ASUMSI — BUKAN DATA REAL-TIME KRL</strong>, menggunakan angka sintetis yang telah ditentukan, tidak membaca sensor, dan tidak terhubung ke sistem operasional KAI Commuter.
+  </p>
+
+  <!-- 2. RINGKASAN HASIL FINALISASI -->
+  <h2 class="section-title">2. Ringkasan Hasil Finalisasi</h2>
+  <p>
+    Seluruh target fungsional dan teknis yang diamanatkan dalam PRD MVP v4.1 telah selesai 100%. Tidak ada fitur baru di luar lingkup yang ditambahkan. Aplikasi dibangun dengan pendekatan <em>zero-dependency</em> murni berbasis standar HTML5, CSS3, dan Vanilla JavaScript, memungkinkan website dijalankan secara instan di peramban manapun tanpa ketergantungan pada server, compiler, atau package manager eksternal.
+  </p>
+
+  <!-- 3. STRUKTUR SOURCE CODE -->
+  <h2 class="section-title">3. Struktur Source Code Proyek Final</h2>
+  <p>Folder proyek <code>krl-density-mvp/</code> tersusun atas 19 file terstruktur:</p>
+  <ul>
+    <li><code>index.html</code> — Antarmuka web utama (Tampilan Penumpang dan Panel Petugas).</li>
+    <li><code>css/</code> — Modul gaya responsif: <code>main.css</code>, <code>passenger.css</code>, dan <code>officer.css</code>.</li>
+    <li><code>js/config/</code> — Konfigurasi tetap: <code>constants.js</code> dan preset deterministik <code>presets.js</code>.</li>
+    <li><code>js/core/</code> — Logika inti terisolasi: <code>calculator.js</code>, <code>recommender.js</code>, dan <code>validator.js</code>.</li>
+    <li><code>js/engine/</code> — Mesin simulasi dan penyimpanan: <code>simulationEngine.js</code> dan <code>historyStore.js</code>.</li>
+    <li><code>js/ui/</code> — Presentasi antarmuka: <code>navigation.js</code> dan <code>simulationView.js</code>.</li>
+    <li><code>js/app.js</code> — Bootstrap aplikasi, render dinamis kartu gerbong urut ranking, dan penanganan slot error.</li>
+    <li><code>tests/</code> — Tiga runner pengujian: <code>core-tests.html</code>, <code>simulation-tests.html</code>, <code>e2e-tests.html</code>, dan instrumen <code>uji-10-pengguna.html</code>.</li>
+    <li><code>README.md</code> & <code>INSTRUMEN_UJI_10_PENGGUNA.md</code> — Panduan operasional dan lembar kerja uji pengguna.</li>
+  </ul>
+
+  <!-- 4. TEKNOLOGI YANG DIGUNAKAN -->
+  <h2 class="section-title">4. Teknologi yang Digunakan</h2>
+  <ul>
+    <li><strong>Markup & Struktur:</strong> HTML5 Semantik (WAI-ARIA roles, landmark regions).</li>
+    <li><strong>Tata Letak & Styling:</strong> CSS3 Modern (CSS Grid dinamis, Flexbox, Media Queries 360px–1920px).</li>
+    <li><strong>Bahasa Pemrograman:</strong> Vanilla JavaScript (ES5/ES6 standar, UMD namespace <code>window.KRL</code>).</li>
+    <li><strong>Penyimpanan Lokal:</strong> Browser LocalStorage dengan retensi 10 siklus FIFO dan try-catch error handling.</li>
+    <li><strong>Dependensi Eksternal:</strong> Nol (Zero Dependencies — Tidak menggunakan NPM, Node.js, React, CDN eksternal).</li>
+  </ul>
+
+  <!-- 5. CARA MENJALANKAN APLIKASI -->
+  <h2 class="section-title">5. Cara Menjalankan Aplikasi</h2>
+  <ol>
+    <li>Ekstrak arsip <code>krl-density-mvp-final.zip</code> ke direktori pilihan.</li>
+    <li>Klik ganda file <code>index.html</code> untuk membuka halaman publik penumpang di browser (Edge, Chrome, Firefox).</li>
+    <li>Klik tab "Panel Petugas" di navigasi kanan atas (atau tambahkan parameter <code>?tab=officer</code>) untuk membuka panel kendali simulasi.</li>
+    <li>Tekan tombol "▶ Mulai Simulasi" untuk mengaktifkan pembaruan otomatis setiap 10 detik.</li>
+    <li>Untuk menjalankan pengujian otomatis, buka file <code>tests/core-tests.html</code>, <code>tests/simulation-tests.html</code>, atau <code>tests/e2e-tests.html</code> langsung di browser.</li>
+  </ol>
+
+  <div class="page-break"></div>
+
+  <!-- 6. DAFTAR FUNGSI YANG TELAH SELESAI -->
+  <h2 class="section-title">6. Daftar Fungsi yang Telah Selesai</h2>
+  <ul>
+    <li>Kalkulasi persentase kepadatan gerbong dengan rumus <code>(penumpang / 250) * 100%</code> berpresisi 1 desimal.</li>
+    <li>Klasifikasi 4 ambang kategori: Rendah (0–50%), Sedang (51–80%), Tinggi (81–100%), dan Melebihi Kapasitas (&gt;100%).</li>
+    <li>Rekomendasi gerbong dinamis dengan sorting ascending, tie-break konsisten K1–K6, dan penanda "Paling Direkomendasikan".</li>
+    <li>Rendering kartu gerbong dinamis pada DOM yang otomatis berganti posisi sesuai urutan ranking kepadatan terbaru.</li>
+    <li>Visualisasi slot khusus abu-abu "Data Tidak Tersedia" untuk keenam gerbong saat data tidak valid atau rusak.</li>
+    <li>Mesin simulasi 3 skenario otomatis: Rendah (180s) &rarr; Sedang (180s) &rarr; Tinggi (180s) &rarr; Looping tak terbatas.</li>
+    <li>Mekanisme penghentian aman (*Graceful Stop*): Menunggu skenario aktif selesai hingga 00:00 sebelum berhenti.</li>
+    <li>Perekaman riwayat snapshot 10 detik dan ringkasan siklus di LocalStorage dengan batas maksimal 10 siklus.</li>
+    <li>Tombol reset riwayat terkonfirmasi yang membersihkan LocalStorage tanpa merusak preset dan kapasitas.</li>
+    <li>Penanda waktu dan timestamp berstandar ISO 8601 UTC Z internal dan penyajian publik berzona waktu WIB.</li>
+  </ul>
+
+  <!-- 7. MATRIKS KEBUTUHAN FUNGSIONAL (FR-MVP-01 S.D. FR-MVP-16) -->
+  <h2 class="section-title">7. Matriks Kebutuhan Fungsional (FR-MVP-01 sampai FR-MVP-16)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 12%;">ID Fitur</th>
+        <th style="width: 25%;">Nama Fitur</th>
+        <th style="width: 50%;">Deskripsi Kebutuhan PRD v4.1</th>
+        <th style="width: 13%;">Status MVP</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>FR-MVP-01</td><td>Halaman perjalanan</td><td>Menampilkan arah Yogya &rarr; Palur, ID SIM-TS-01, SIM-TRIP-001, waktu WIB.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-02</td><td>Penanda data</td><td>Label persisten SIMULASI / ASUMSI — BUKAN DATA REAL-TIME KRL.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-03</td><td>Kartu gerbong</td><td>Menampilkan 6 kartu gerbong K1–K6 dengan metrik lengkap dan sumber data.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-04</td><td>Kalkulasi</td><td>Menghitung kepadatan: (penumpang / 250) &times; 100%. Contoh 78/250 = 31,2%.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-05</td><td>Kategori warna</td><td>Hijau/Rendah 0–50%; Kuning/Sedang 51–80%; Merah/Tinggi 81–100%.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-06</td><td>Nilai &gt;100%</td><td>Persentase aktual di atas 100% tidak dipotong; ada label Melebihi Kapasitas.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-07</td><td>Rekomendasi</td><td>Urut persentase terendah ke tertinggi; label "Paling Direkomendasikan".</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-08</td><td>Semua gerbong tinggi</td><td>Peringatan "Semua gerbong berkepadatan tinggi" saat seluruh gerbong &gt;80%.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-09</td><td>Data tidak tersedia</td><td>Tampil 6 slot kartu abu-abu "Data Tidak Tersedia"; rekomendasi dihentikan.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-10</td><td>Generator simulasi</td><td>Generator otomatis berbasis angka sintetis deterministik 18 tick per skenario.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-11</td><td>Siklus otomatis</td><td>Rendah &rarr; Sedang &rarr; Tinggi; durasi 3m; update 10 detik; berulang tanpa batas.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-12</td><td>Penghentian</td><td>Permintaan berhenti menyelesaikan skenario aktif dahulu (Graceful Stop).</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-13</td><td>Status simulasi</td><td>Status, skenario aktif, countdown, jumlah siklus, waktu mulai, log transisi.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-14</td><td>Riwayat</td><td>Simpan snapshot 10 detik & ringkasan di LocalStorage; tabel akses petugas.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-15</td><td>Durasi skenario</td><td>Durasi 3 menit (180 detik) tetap dan dikunci pada tingkat MVP.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>FR-MVP-16</td><td>Kapasitas</td><td>Kapasitas tetap 250 orang/gerbong (total 1.500) dikunci pada tingkat MVP.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+    </tbody>
+  </table>
+
+  <!-- 8. MATRIKS KEBUTUHAN NON-FUNGSIONAL (NFR-01 S.D. NFR-07) -->
+  <h2 class="section-title">8. Matriks Kebutuhan Non-Fungsional (NFR-01 sampai NFR-07)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 12%;">ID NFR</th>
+        <th style="width: 25%;">Aspek Kebutuhan</th>
+        <th style="width: 50%;">Spesifikasi & Verifikasi Teknis</th>
+        <th style="width: 13%;">Status MVP</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>NFR-01</td><td>Responsif</td><td>Menyesuaikan viewport 360px, 390px, 768px, 1366px, dan 1920px tanpa horizontal break.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>NFR-02</td><td>Kesegaran data</td><td>UI simulasi memperbarui data gerbong, telemetri, dan snapshot setiap 10 detik.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>NFR-03</td><td>Keterbacaan</td><td>Informasi disajikan dengan teks tebal, persentase angka, dan warna; tidak mengandalkan warna semata.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>NFR-04</td><td>Konsistensi</td><td>Hasil kalkulasi dan perankingan selalu identik untuk input dataset yang sama (deterministik).</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>NFR-05</td><td>Keandalan</td><td>Transisi skenario tepat pada detik ke-180 dan penghentian tertib menyelesaikan sisa waktu.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>NFR-06</td><td>Privasi</td><td>Aplikasi tidak mengumpulkan data pribadi penumpang, tanpa kamera, tanpa pelacakan pengguna.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+      <tr><td>NFR-07</td><td>Transparansi</td><td>Banner peringatan data simulasi terpampang persisten di bagian paling atas antarmuka.</td><td><span class="tag tag-pass">TERPENUHI</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <!-- 9. HASIL PENGUJIAN LENGKAP -->
+  <h2 class="section-title">9. Hasil Pengujian Lengkap (Core, Simulation, dan E2E)</h2>
+  <div class="callout callout-green">
+    <strong>REKAPITULASI HASIL TESTING:</strong><br>
+    - <strong>Core Logic Unit Tests (tests/core-tests.html):</strong> 21 Skenario &rarr; <strong>21 PASS, 0 FAIL (100%)</strong>.<br>
+    - <strong>Simulation Engine Tests (tests/simulation-tests.html):</strong> 20 Skenario &rarr; <strong>20 PASS, 0 FAIL (100%)</strong>.<br>
+    - <strong>Acceptance End-to-End Tests (tests/e2e-tests.html):</strong> 18 Skenario &rarr; <strong>18 PASS, 0 FAIL (100%)</strong>.<br>
+    - <strong>TOTAL KESELURUHAN PENGUJIAN:</strong> <strong>59 SKENARIO &rarr; 59 PASS, 0 FAIL (TINGKAT KEBERHASILAN: 100%)</strong>.
+  </div>
+
+  <!-- 10. UJI PORTABILITAS ZIP & RESPONSIF -->
+  <h2 class="section-title">10. Hasil Uji Portabilitas ZIP dan Responsif Viewport</h2>
+  <p>
+    <strong>Uji Portabilitas ZIP:</strong> Arsip <code>krl-density-mvp-final.zip</code> telah diverifikasi dapat diekstrak ke folder independen. Seluruh file HTML, modul JavaScript, dan stylesheet CSS menggunakan jalur relatif (<em>relative paths</em>), sehingga dapat dibuka secara lokal (protokol <code>file:///</code>) tanpa error resolusi aset dan tanpa ketergantungan pada path pengembang.
+  </p>
+  <p>
+    <strong>Uji Responsif Viewport:</strong> Verifikasi visual dilakukan pada 5 ukuran viewport standar:
+  </p>
+  <ul>
+    <li><strong>360 px (Compact Smartphone):</strong> Layout single column, font proporsional, tabel riwayat scrollable horizontal aman.</li>
+    <li><strong>390 px (Standard Smartphone - iPhone):</strong> Grid 1 kolom kartu gerbong tersusun rapi, badge rekomendasi jelas.</li>
+    <li><strong>768 px (Tablet Portrait):</strong> Grid 2 kolom kartu gerbong seimbang, tombol kontrol mudah diakses.</li>
+    <li><strong>1366 px (Laptop):</strong> Grid 3 kolom kartu gerbong, telemetri petugas melebar optimal.</li>
+    <li><strong>1920 px (Desktop Full HD):</strong> Container terpusat dengan padding proporsional, keterbacaan tinggi.</li>
+  </ul>
+
+  <!-- 11. BUKTI TANGKAPAN LAYAR -->
+  <h2 class="section-title">11. Bukti Tangkapan Layar (Screenshots)</h2>
+  <p>Berkas tangkapan layar telah disimpan di folder <code>tests/</code> untuk audit independen:</p>
+  <ul>
+    <li><code>tests/core-tests-screenshot.png</code> — Bukti eksekusi Core Tests (21 PASS).</li>
+    <li><code>tests/simulation-tests-screenshot.png</code> — Bukti eksekusi Simulation Tests (20 PASS).</li>
+    <li><code>tests/e2e-tests-screenshot.png</code> — Bukti eksekusi Acceptance E2E Tests (18 PASS).</li>
+    <li><code>tests/app-passenger-tahap5.png</code> — Bukti tampilan publik penumpang (urut ranking dinamis).</li>
+    <li><code>tests/app-officer-tahap5.png</code> — Bukti panel petugas telemetri dan tabel riwayat.</li>
+    <li><code>tests/responsive-360px.png</code> s.d. <code>responsive-1920px.png</code> — Bukti responsivitas 5 viewport.</li>
+  </ul>
+
+  <!-- 12. INSTRUMEN UJI 10 PENGGUNA -->
+  <h2 class="section-title">12. Kesiapan Instrumen Pengujian 10 Pengguna</h2>
+  <div class="callout callout-amber">
+    <strong>INTEGRITAS PENELITIAN AKADEMIK (PRD Lampiran B):</strong><br>
+    Dokumen instrumen <code>INSTRUMEN_UJI_10_PENGGUNA.md</code> dan <code>tests/uji-10-pengguna.html</code> <strong>SENGAJA DIKOSONGKAN (BLANK TEMPLATE)</strong>. Pengembang tidak memalsukan data partisipan (P01–P10) atau mengklaim pemerataan telah tercapai sebelum pengujian lapangan riil dilakukan.
+  </div>
+
+  <!-- 13. KETERBATASAN SISTEM & SCOPE ROADMAP -->
+  <h2 class="section-title">13. Keterbatasan Sistem dan Batasan Scope MVP</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 30%;">Aspek / Fitur</th>
+        <th style="width: 25%;">Status di MVP v4.1</th>
+        <th style="width: 45%;">Keterangan & Roadmap Target</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Sensor LiDAR People Counter</td><td><span class="tag tag-warn">DILUAR SCOPE</span></td><td>Roadmap Pilot Fisik; MVP murni angka sintetis deterministik.</td></tr>
+      <tr><td>Integrasi API Resmi KAI</td><td><span class="tag tag-warn">DILUAR SCOPE</span></td><td>Roadmap Pilot Fisik; memerlukan izin dan MoU resmi operator.</td></tr>
+      <tr><td>Database & Backup Cloud</td><td><span class="tag tag-warn">DILUAR SCOPE</span></td><td>Roadmap Produksi; MVP menggunakan LocalStorage browser (10 siklus).</td></tr>
+      <tr><td>Aplikasi Mobile Native (APK)</td><td><span class="tag tag-warn">DILUAR SCOPE</span></td><td>Roadmap Perluasan; diakomodasi via Web Responsif modern.</td></tr>
+      <tr><td>Rekomendasi Berbasis Posisi/Zona</td><td><span class="tag tag-warn">DILUAR SCOPE</span></td><td>Roadmap Perluasan; MVP murni ranking persentase terendah.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 14. TANGGUNG JAWAB PROJECT OWNER -->
+  <h2 class="section-title">14. Bagian yang Menjadi Tanggung Jawab Project Owner Selanjutnya</h2>
+  <ul>
+    <li>Melakukan pengujian langsung kepada 10 partisipan riil menggunakan lembar <code>INSTRUMEN_UJI_10_PENGGUNA.md</code>.</li>
+    <li>Menghitung simpangan baku populasi ($\sigma$) dan rentang pilihan sebelum vs sesudah melihat dashboard untuk pembuktian ilmiah pada laporan akhir tugas.</li>
+    <li>Mengajukan permohonan koordinasi atau konfirmasi resmi ke pihak KAI Commuter apabila ingin melanjutkan prototipe ke fase pengujian lapangan / pilot sensor.</li>
+  </ul>
+
+  <!-- 15. DAFTAR FILE PENYERAHAN -->
+  <h2 class="section-title">15. Daftar File Paket Penyerahan Final</h2>
+  <ul>
+    <li><strong>Arsip ZIP Proyek:</strong> <code>krl-density-mvp-final.zip</code> (tersimpan di folder scratch, Downloads, dan Documents).</li>
+    <li><strong>Laporan Resmi Tahap 5:</strong> <code>Laporan_Tahap_5_Final_QC.html</code> dan dokumen laporan ini.</li>
+    <li><strong>Panduan Penggunaan:</strong> <code>README.md</code>.</li>
+    <li><strong>Instrumen Pengujian:</strong> <code>INSTRUMEN_UJI_10_PENGGUNA.md</code> dan <code>tests/uji-10-pengguna.html</code>.</li>
+    <li><strong>Source Code Lengkap:</strong> Seluruh modul di folder <code>krl-density-mvp/</code>.</li>
+  </ul>
+
+  <div class="callout callout-blue" style="text-align: center; font-weight: 700; margin-top: 15px; font-size: 8.5pt;">
+    TAHAP 5 SELESAI — MENUNGGU PERSETUJUAN FINAL QUALITY CONTROL.
+  </div>
+
+</body>
+</html>
