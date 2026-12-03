@@ -100,8 +100,56 @@
       font-weight: 700;
       cursor: pointer;
       font-size: 0.85rem;
+      transition: background-color 0.2s, opacity 0.2s;
     }
     .btn-run:hover { background: #0369a1; }
+    .btn-run:disabled { opacity: 0.65; cursor: wait; }
+
+    .run-meta {
+      font-size: 0.8rem;
+      color: #475569;
+      font-weight: 500;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toast-notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-16px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast-notification.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .toast-notification.toast-pass {
+      background: #065f46;
+      border-left: 5px solid #10b981;
+    }
+    .toast-notification.toast-fail {
+      background: #991b1b;
+      border-left: 5px solid #f87171;
+    }
   </style>
 
   <!-- Load Modules -->
@@ -114,6 +162,11 @@
   <script src="../js/engine/simulationEngine.js"></script>
 </head>
 <body>
+  <div id="toast-notification" class="toast-notification" role="status" aria-live="polite">
+    <span id="toast-icon">✅</span>
+    <span id="toast-message">Pengujian selesai dijalankan.</span>
+  </div>
+
   <div class="container">
     <a href="../index.html" class="nav-back">&larr; Kembali ke Dashboard RailSense</a>
     
@@ -126,7 +179,12 @@
       <span id="badge-total" class="badge-total">Total: 10 Skenario</span>
       <span id="badge-pass" class="badge-pass">Lulus: 0 PASS</span>
       <span id="badge-fail" class="badge-fail">Gagal: 0 FAIL</span>
-      <button id="btn-rerun" class="btn-run" style="margin-left: auto;">🔄 Jalankan Ulang Seluruh Skenario</button>
+      <button id="btn-rerun" type="button" class="btn-run" style="margin-left: auto;">🔄 Jalankan Ulang Seluruh Skenario</button>
+    </div>
+
+    <div class="run-meta">
+      <span id="last-run-info">Terakhir dijalankan: -</span>
+      <span id="run-count-info">Eksekusi ke-0</span>
     </div>
 
     <table id="test-table">
@@ -153,159 +211,361 @@
     (function () {
       'use strict';
 
-      var Calc = window.KRL.Calculator;
-      var Rec = window.KRL.Recommender;
-      var Const = window.KRL.Constants;
-      var Presets = window.KRL.Presets;
-      var Engine = window.KRL.SimulationEngine;
+      var runCount = 0;
+      var toastTimer = null;
 
-      function runAllScenarios() {
+      function showToast(message, isSuccess) {
+        var toast = document.getElementById('toast-notification');
+        var icon = document.getElementById('toast-icon');
+        var msg = document.getElementById('toast-message');
+        if (!toast || !icon || !msg) return;
+
+        icon.textContent = isSuccess ? '✅' : '⚠️';
+        msg.textContent = message;
+        toast.className = 'toast-notification show ' + (isSuccess ? 'toast-pass' : 'toast-fail');
+
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+        }
+        toastTimer = setTimeout(function () {
+          toast.className = 'toast-notification';
+        }, 3500);
+      }
+
+      function executeAllScenarios() {
+        var KRL = window.KRL || {};
+        var Calc = KRL.Calculator;
+        var Rec = KRL.Recommender;
+        var Const = KRL.Constants;
+        var Presets = KRL.Presets;
+        var Engine = KRL.SimulationEngine;
+        var History = KRL.HistoryStore;
+
         var results = [];
         var passCount = 0;
         var failCount = 0;
 
         function record(id, name, expectedDesc, isPass, actualDesc) {
-          if (isPass) passCount++; else failCount++;
+          var passed = Boolean(isPass);
+          if (passed) passCount++; else failCount++;
           results.push({
             id: id,
             name: name,
             expected: expectedDesc,
             actual: actualDesc,
-            isPass: isPass
+            isPass: passed
           });
+        }
+
+        function safeFormatPercent(val) {
+          return (Calc && typeof Calc.formatPercentDisplay === 'function')
+            ? Calc.formatPercentDisplay(val)
+            : String(val);
         }
 
         // =========================================================================
         // SKENARIO 1: Pengujian Nilai 0% (Kapasitas 250, Penumpang 0)
         // =========================================================================
-        var p0 = Calc.calculateOccupancy(0, 250);
-        var c0 = Calc.classifyDensity(p0);
-        var pass1 = (p0 === 0.0 && c0.categoryId === 'LOW' && c0.colorName === 'Hijau');
-        record('SKEN-01', 'Pengujian Nilai 0% (0 / 250 org)', '0,0% &rarr; Rendah (Hijau)', pass1, Calc.formatPercentDisplay(p0) + ' (' + c0.label + ')');
+        if (Calc) {
+          var p0 = Calc.calculateOccupancy(0, 250);
+          var c0 = Calc.classifyDensity(p0);
+          var pass1 = (p0 === 0.0 && !!c0 && c0.categoryId === 'LOW' && c0.colorName === 'Hijau');
+          record('SKEN-01', 'Pengujian Nilai 0% (0 / 250 org)', '0,0% &rarr; Rendah (Hijau)', pass1,
+            c0 ? (safeFormatPercent(p0) + ' (' + c0.label + ', ' + c0.colorName + ')') : 'Invalid');
+        } else {
+          record('SKEN-01', 'Pengujian Nilai 0% (0 / 250 org)', '0,0% &rarr; Rendah (Hijau)', false, 'Modul Calculator tidak tersedia');
+        }
 
         // =========================================================================
         // SKENARIO 2: Pengujian Nilai 50% (Kapasitas 250, Penumpang 125)
         // =========================================================================
-        var p50 = Calc.calculateOccupancy(125, 250);
-        var c50 = Calc.classifyDensity(p50);
-        var pass2 = (p50 === 50.0 && c50.categoryId === 'LOW' && c50.colorName === 'Hijau');
-        record('SKEN-02', 'Pengujian Nilai 50% (125 / 250 org)', '50,0% &rarr; Rendah (Hijau, Batas Atas Rendah)', pass2, Calc.formatPercentDisplay(p50) + ' (' + c50.label + ')');
+        if (Calc) {
+          var p50 = Calc.calculateOccupancy(125, 250);
+          var c50 = Calc.classifyDensity(p50);
+          var pass2 = (p50 === 50.0 && !!c50 && c50.categoryId === 'LOW' && c50.colorName === 'Hijau');
+          record('SKEN-02', 'Pengujian Nilai 50% (125 / 250 org)', '50,0% &rarr; Rendah (Hijau, Batas Atas Rendah)', pass2,
+            c50 ? (safeFormatPercent(p50) + ' (' + c50.label + ', ' + c50.colorName + ')') : 'Invalid');
+        } else {
+          record('SKEN-02', 'Pengujian Nilai 50% (125 / 250 org)', '50,0% &rarr; Rendah (Hijau, Batas Atas Rendah)', false, 'Modul Calculator tidak tersedia');
+        }
 
         // =========================================================================
         // SKENARIO 3: Pengujian Nilai 51% (Kapasitas 250, Penumpang 128 = 51,2%)
         // =========================================================================
-        var p51 = Calc.calculateOccupancy(128, 250);
-        var c51 = Calc.classifyDensity(p51);
-        var pass3 = (p51 === 51.2 && c51.categoryId === 'MEDIUM' && c51.colorName === 'Kuning');
-        record('SKEN-03', 'Pengujian Nilai 51% (128 / 250 org)', '51,2% &rarr; Sedang (Kuning, Batas Bawah Sedang)', pass3, Calc.formatPercentDisplay(p51) + ' (' + c51.label + ')');
+        if (Calc) {
+          var p51 = Calc.calculateOccupancy(128, 250);
+          var c51 = Calc.classifyDensity(p51);
+          var pass3 = (p51 === 51.2 && !!c51 && c51.categoryId === 'MEDIUM' && c51.colorName === 'Kuning');
+          record('SKEN-03', 'Pengujian Nilai 51% (128 / 250 org)', '51,2% &rarr; Sedang (Kuning, Batas Bawah Sedang)', pass3,
+            c51 ? (safeFormatPercent(p51) + ' (' + c51.label + ', ' + c51.colorName + ')') : 'Invalid');
+        } else {
+          record('SKEN-03', 'Pengujian Nilai 51% (128 / 250 org)', '51,2% &rarr; Sedang (Kuning, Batas Bawah Sedang)', false, 'Modul Calculator tidak tersedia');
+        }
 
         // =========================================================================
         // SKENARIO 4: Pengujian Nilai 69% & 70% (Catatan Dosen: 173 & 175 org)
         // =========================================================================
-        var p69 = Calc.calculateOccupancy(173, 250); // 69,2%
-        var c69 = Calc.classifyDensity(p69);
-        var p70 = Calc.calculateOccupancy(175, 250); // 70,0%
-        var c70 = Calc.classifyDensity(p70);
-        var pass4 = (c69.categoryId === 'MEDIUM' && c70.categoryId === 'MEDIUM');
-        record('SKEN-04', 'Pengujian Nilai 69% & 70% (Uji Batas Dosen)', '69,2% & 70,0% &rarr; Sedang (Kuning)', pass4, '69%=' + c69.label + ', 70%=' + c70.label);
+        if (Calc) {
+          var p69 = Calc.calculateOccupancy(173, 250); // 69,2%
+          var c69 = Calc.classifyDensity(p69);
+          var p70 = Calc.calculateOccupancy(175, 250); // 70,0%
+          var c70 = Calc.classifyDensity(p70);
+          var pass4 = (p69 === 69.2 && p70 === 70.0 && !!c69 && !!c70 && c69.categoryId === 'MEDIUM' && c70.categoryId === 'MEDIUM');
+          record('SKEN-04', 'Pengujian Nilai 69% & 70% (Uji Batas Dosen)', '69,2% & 70,0% &rarr; Sedang (Kuning)', pass4,
+            (c69 && c70) ? (safeFormatPercent(p69) + ' (' + c69.label + '), ' + safeFormatPercent(p70) + ' (' + c70.label + ')') : 'Invalid');
+        } else {
+          record('SKEN-04', 'Pengujian Nilai 69% & 70% (Uji Batas Dosen)', '69,2% & 70,0% &rarr; Sedang (Kuning)', false, 'Modul Calculator tidak tersedia');
+        }
 
         // =========================================================================
         // SKENARIO 5: Pengujian Nilai 80% (Kapasitas 250, Penumpang 200)
         // =========================================================================
-        var p80 = Calc.calculateOccupancy(200, 250);
-        var c80 = Calc.classifyDensity(p80);
-        var pass5 = (p80 === 80.0 && c80.categoryId === 'MEDIUM' && c80.colorName === 'Kuning');
-        record('SKEN-05', 'Pengujian Nilai 80% (200 / 250 org)', '80,0% &rarr; Sedang (Kuning, Batas Atas Sedang)', pass5, Calc.formatPercentDisplay(p80) + ' (' + c80.label + ')');
+        if (Calc) {
+          var p80 = Calc.calculateOccupancy(200, 250);
+          var c80 = Calc.classifyDensity(p80);
+          var pass5 = (p80 === 80.0 && !!c80 && c80.categoryId === 'MEDIUM' && c80.colorName === 'Kuning');
+          record('SKEN-05', 'Pengujian Nilai 80% (200 / 250 org)', '80,0% &rarr; Sedang (Kuning, Batas Atas Sedang)', pass5,
+            c80 ? (safeFormatPercent(p80) + ' (' + c80.label + ', ' + c80.colorName + ')') : 'Invalid');
+        } else {
+          record('SKEN-05', 'Pengujian Nilai 80% (200 / 250 org)', '80,0% &rarr; Sedang (Kuning, Batas Atas Sedang)', false, 'Modul Calculator tidak tersedia');
+        }
 
         // =========================================================================
         // SKENARIO 6: Pengujian Nilai 81% (Kapasitas 250, Penumpang 203 = 81,2%)
         // =========================================================================
-        var p81 = Calc.calculateOccupancy(203, 250);
-        var c81 = Calc.classifyDensity(p81);
-        var pass6 = (p81 === 81.2 && c81.categoryId === 'HIGH' && c81.colorName === 'Merah');
-        record('SKEN-06', 'Pengujian Nilai 81% (203 / 250 org)', '81,2% &rarr; Tinggi (Merah, Batas Bawah Tinggi)', pass6, Calc.formatPercentDisplay(p81) + ' (' + c81.label + ')');
+        if (Calc) {
+          var p81 = Calc.calculateOccupancy(203, 250);
+          var c81 = Calc.classifyDensity(p81);
+          var pass6 = (p81 === 81.2 && !!c81 && c81.categoryId === 'HIGH' && c81.colorName === 'Merah');
+          record('SKEN-06', 'Pengujian Nilai 81% (203 / 250 org)', '81,2% &rarr; Tinggi (Merah, Batas Bawah Tinggi)', pass6,
+            c81 ? (safeFormatPercent(p81) + ' (' + c81.label + ', ' + c81.colorName + ')') : 'Invalid');
+        } else {
+          record('SKEN-06', 'Pengujian Nilai 81% (203 / 250 org)', '81,2% &rarr; Tinggi (Merah, Batas Bawah Tinggi)', false, 'Modul Calculator tidak tersedia');
+        }
 
         // =========================================================================
         // SKENARIO 7: Pengujian Nilai 84% & 85% (Catatan Dosen: 210 & 213 org)
         // =========================================================================
-        var p84 = Calc.calculateOccupancy(210, 250); // 84,0%
-        var c84 = Calc.classifyDensity(p84);
-        var p85 = Calc.calculateOccupancy(213, 250); // 85,2%
-        var c85 = Calc.classifyDensity(p85);
-        var pass7 = (c84.categoryId === 'HIGH' && c85.categoryId === 'HIGH');
-        record('SKEN-07', 'Pengujian Nilai 84% & 85% (Uji Batas Dosen)', '84,0% & 85,2% &rarr; Tinggi (Merah)', pass7, '84%=' + c84.label + ', 85%=' + c85.label);
+        if (Calc) {
+          var p84 = Calc.calculateOccupancy(210, 250); // 84,0%
+          var c84 = Calc.classifyDensity(p84);
+          var p85 = Calc.calculateOccupancy(213, 250); // 85,2%
+          var c85 = Calc.classifyDensity(p85);
+          var pass7 = (p84 === 84.0 && p85 === 85.2 && !!c84 && !!c85 && c84.categoryId === 'HIGH' && c85.categoryId === 'HIGH');
+          record('SKEN-07', 'Pengujian Nilai 84% & 85% (Uji Batas Dosen)', '84,0% & 85,2% &rarr; Tinggi (Merah)', pass7,
+            (c84 && c85) ? (safeFormatPercent(p84) + ' (' + c84.label + '), ' + safeFormatPercent(p85) + ' (' + c85.label + ')') : 'Invalid');
+        } else {
+          record('SKEN-07', 'Pengujian Nilai 84% & 85% (Uji Batas Dosen)', '84,0% & 85,2% &rarr; Tinggi (Merah)', false, 'Modul Calculator tidak tersedia');
+        }
 
         // =========================================================================
         // SKENARIO 8: Pengujian Nilai 100% & 104% (250 & 260 org)
         // =========================================================================
-        var p100 = Calc.calculateOccupancy(250, 250);
-        var c100 = Calc.classifyDensity(p100);
-        var p104 = Calc.calculateOccupancy(260, 250);
-        var c104 = Calc.classifyDensity(p104);
-        var pass8 = (p100 === 100.0 && c100.categoryId === 'HIGH' && !c100.isOverCapacity &&
-                     p104 === 104.0 && c104.isOverCapacity === true);
-        record('SKEN-08', 'Pengujian Nilai 100% & 104% (Batas Kapasitas)', '100% = Tinggi; 104% = Melebihi Kapasitas', pass8, '100%=' + c100.label + ', 104%=' + c104.label + ' (Over=' + c104.isOverCapacity + ')');
+        if (Calc) {
+          var p100 = Calc.calculateOccupancy(250, 250);
+          var c100 = Calc.classifyDensity(p100);
+          var p104 = Calc.calculateOccupancy(260, 250);
+          var c104 = Calc.classifyDensity(p104);
+          var pass8 = (p100 === 100.0 && !!c100 && c100.categoryId === 'HIGH' && !c100.isOverCapacity &&
+                       p104 === 104.0 && !!c104 && c104.categoryId === 'HIGH' && c104.isOverCapacity === true);
+          record('SKEN-08', 'Pengujian Nilai 100% & 104% (Batas Kapasitas)', '100% = Tinggi; 104% = Melebihi Kapasitas', pass8,
+            (c100 && c104) ? (safeFormatPercent(p100) + ' (' + c100.label + '), ' + safeFormatPercent(p104) + ' (' + c104.label + ', Over=' + c104.isOverCapacity + ')') : 'Invalid');
+        } else {
+          record('SKEN-08', 'Pengujian Nilai 100% & 104% (Batas Kapasitas)', '100% = Tinggi; 104% = Melebihi Kapasitas', false, 'Modul Calculator tidak tersedia');
+        }
 
         // =========================================================================
         // SKENARIO 9: Pengujian Urutan Rekomendasi 6 Gerbong (Terendah ke Tertinggi)
         // =========================================================================
-        var dataset = [
-          { carriage_id: 'K1', passenger_count: 88, assumed_capacity: 250, source_type: 'SIMULATION' },  // 35,2%
-          { carriage_id: 'K2', passenger_count: 70, assumed_capacity: 250, source_type: 'SIMULATION' },  // 28,0%
-          { carriage_id: 'K3', passenger_count: 105, assumed_capacity: 250, source_type: 'SIMULATION' }, // 42,0%
-          { carriage_id: 'K4', passenger_count: 55, assumed_capacity: 250, source_type: 'SIMULATION' },  // 22,0% (Lowest)
-          { carriage_id: 'K5', passenger_count: 78, assumed_capacity: 250, source_type: 'SIMULATION' },  // 31,2%
-          { carriage_id: 'K6', passenger_count: 112, assumed_capacity: 250, source_type: 'SIMULATION' }  // 44,8% (Highest)
-        ];
-        var recResult = Rec.generateRecommendations(dataset);
-        var order = recResult.rankedCarriages.map(function(c) { return c.carriage_id; }).join(',');
-        var expectedOrder = 'K4,K2,K5,K1,K3,K6';
-        var lowestId = recResult.lowestDensity ? recResult.lowestDensity.carriage_id : null;
-        var highestId = recResult.highestDensity ? recResult.highestDensity.carriage_id : null;
-        var pass9 = (order === expectedOrder && lowestId === 'K4' && highestId === 'K6');
-        record('SKEN-09', 'Urutan Rekomendasi & Identifikasi Terendah/Tertinggi', 'Urut K4 &rarr; K2 &rarr; K5 &rarr; K1 &rarr; K3 &rarr; K6; Terendah=K4, Terpadat=K6', pass9, 'Urutan=' + order + ' (Lengang=' + lowestId + ', Padat=' + highestId + ')');
+        if (Rec) {
+          var dataset = [
+            { carriage_id: 'K1', passenger_count: 88, assumed_capacity: 250, source_type: 'SIMULATION' },  // 35,2%
+            { carriage_id: 'K2', passenger_count: 70, assumed_capacity: 250, source_type: 'SIMULATION' },  // 28,0%
+            { carriage_id: 'K3', passenger_count: 105, assumed_capacity: 250, source_type: 'SIMULATION' }, // 42,0%
+            { carriage_id: 'K4', passenger_count: 55, assumed_capacity: 250, source_type: 'SIMULATION' },  // 22,0% (Lowest)
+            { carriage_id: 'K5', passenger_count: 78, assumed_capacity: 250, source_type: 'SIMULATION' },  // 31,2%
+            { carriage_id: 'K6', passenger_count: 112, assumed_capacity: 250, source_type: 'SIMULATION' }  // 44,8% (Highest)
+          ];
+          var recResult = Rec.generateRecommendations(dataset);
+          var order = recResult.rankedCarriages.map(function (c) { return c.carriage_id; }).join(',');
+          var expectedOrder = 'K4,K2,K5,K1,K3,K6';
+          var lowestId = recResult.lowestDensity ? recResult.lowestDensity.carriage_id : null;
+          var highestId = recResult.highestDensity ? recResult.highestDensity.carriage_id : null;
+          var pass9 = (order === expectedOrder && lowestId === 'K4' && highestId === 'K6');
+          record('SKEN-09', 'Urutan Rekomendasi & Identifikasi Terendah/Tertinggi', 'Urut K4 &rarr; K2 &rarr; K5 &rarr; K1 &rarr; K3 &rarr; K6; Terendah=K4, Terpadat=K6', pass9,
+            'Urutan=' + order + ' (Lengang=' + lowestId + ', Padat=' + highestId + ')');
+        } else {
+          record('SKEN-09', 'Urutan Rekomendasi & Identifikasi Terendah/Tertinggi', 'Urut K4 &rarr; K2 &rarr; K5 &rarr; K1 &rarr; K3 &rarr; K6; Terendah=K4, Terpadat=K6', false, 'Modul Recommender tidak tersedia');
+        }
 
         // =========================================================================
-        // SKENARIO 10: Pengujian Perubahan Data Simulasi & Riwayat Log 10 Detik
+        // SKENARIO 10: Pengujian Pembaruan Simulasi 10 Detik (SimulationEngine + Fake Clock)
         // =========================================================================
-        var lowTick0 = Presets.getDeterministicPassengers('LOW', 0);
-        var lowTick1 = Presets.getDeterministicPassengers('LOW', 1);
-        var hasVariation = false;
-        Const.CARRIAGE_IDS.forEach(function (cid) {
-          if (lowTick0[cid] !== lowTick1[cid]) hasVariation = true;
-        });
-        var pass10 = hasVariation;
-        record('SKEN-10', 'Dinamika Data Simulasi (Update Tiap 10 Detik)', 'Nilai berubah dinamis antar-tick & tercatat di log', pass10, 'Variasi tick 0 ke 1 terverifikasi (K1: ' + lowTick0.K1 + ' &rarr; ' + lowTick1.K1 + ')');
+        if (Engine && Const && Presets && History) {
+          var storageBackup = {};
+          var storageKeys = Const.STORAGE_KEYS || {
+            SNAPSHOTS: 'krl_density_snapshots',
+            SCENARIO_SUMMARIES: 'krl_density_scenario_summaries',
+            CYCLE_SUMMARIES: 'krl_density_cycle_summaries',
+            TRANSITION_LOGS: 'krl_density_transition_logs'
+          };
+          var hasStorage = (typeof window !== 'undefined' && window.localStorage);
+          var engine = null;
 
-        // Render to DOM
+          try {
+            if (hasStorage) {
+              Object.keys(storageKeys).forEach(function (k) {
+                var keyName = storageKeys[k];
+                storageBackup[keyName] = window.localStorage.getItem(keyName);
+              });
+              History.resetHistory();
+            }
+
+            var fakeNow = 1700000000000;
+            var tickEvents = [];
+            engine = new Engine({
+              timeProvider: function () { return fakeNow; },
+              onTick: function (payload) { tickEvents.push(payload); }
+            });
+
+            var started = engine.startSimulation(); // Tick 0 pada t=0
+            fakeNow += (Const.UPDATE_INTERVAL_SEC * 1000); // Maju 10.000 ms (10 detik)
+            engine.step(); // Harus memicu Tick 1
+
+            // Hentikan timer polling agar tidak berjalan di background halaman uji
+            if (engine.timerHandle) {
+              clearInterval(engine.timerHandle);
+              engine.timerHandle = null;
+            }
+            engine.status = 'STOPPED';
+
+            var tick0 = tickEvents[0];
+            var tick1 = tickEvents[1];
+            var deltaMs = (tick0 && tick1) ? (new Date(tick1.snapshotPackage.timestamp).getTime() - new Date(tick0.snapshotPackage.timestamp).getTime()) : 0;
+
+            var hasVariation = false;
+            var k1Before = null;
+            var k1After = null;
+            if (tick0 && tick1) {
+              var map0 = {};
+              var map1 = {};
+              tick0.recommendation.rankedCarriages.forEach(function (c) { map0[c.carriage_id] = c.passenger_count; });
+              tick1.recommendation.rankedCarriages.forEach(function (c) { map1[c.carriage_id] = c.passenger_count; });
+              k1Before = map0.K1;
+              k1After = map1.K1;
+              Const.CARRIAGE_IDS.forEach(function (cid) {
+                if (map0[cid] !== map1[cid]) hasVariation = true;
+              });
+            }
+
+            var snapshotCount = hasStorage ? History.getSnapshots().length : tickEvents.length;
+            var pass10 = (
+              started === true &&
+              Const.UPDATE_INTERVAL_SEC === 10 &&
+              tickEvents.length === 2 &&
+              tick0.snapshotPackage.tick_index === 0 &&
+              tick1.snapshotPackage.tick_index === 1 &&
+              deltaMs === 10000 &&
+              hasVariation &&
+              snapshotCount >= 2
+            );
+
+            record('SKEN-10', 'Dinamika Data Simulasi (Update Tiap 10 Detik)',
+              'Interval 10 dtk memicu Tick 0 &rarr; Tick 1, data berubah & tercatat di log',
+              pass10,
+              'Tick=' + tickEvents.length + ' (&Delta;t=' + (deltaMs / 1000) + 's), K1: ' + k1Before + ' &rarr; ' + k1After + ', Log=' + snapshotCount);
+          } catch (err) {
+            if (engine && engine.timerHandle) {
+              clearInterval(engine.timerHandle);
+              engine.timerHandle = null;
+            }
+            record('SKEN-10', 'Dinamika Data Simulasi (Update Tiap 10 Detik)',
+              'Interval 10 dtk memicu Tick 0 &rarr; Tick 1, data berubah & tercatat di log',
+              false,
+              'Error eksekusi engine: ' + err.message);
+          } finally {
+            if (hasStorage) {
+              Object.keys(storageBackup).forEach(function (keyName) {
+                if (storageBackup[keyName] === null) {
+                  window.localStorage.removeItem(keyName);
+                } else {
+                  window.localStorage.setItem(keyName, storageBackup[keyName]);
+                }
+              });
+            }
+          }
+        } else {
+          record('SKEN-10', 'Dinamika Data Simulasi (Update Tiap 10 Detik)',
+            'Interval 10 dtk memicu Tick 0 &rarr; Tick 1, data berubah & tercatat di log',
+            false,
+            'Modul SimulationEngine/Presets/HistoryStore tidak tersedia');
+        }
+
+        // Render hasil aktual ke DOM
+        runCount++;
+        var nowStr = new Date().toLocaleTimeString('id-ID', { hour12: false });
+
         document.getElementById('badge-total').textContent = 'Total: ' + results.length + ' Skenario';
         document.getElementById('badge-pass').textContent = 'Lulus: ' + passCount + ' PASS';
         document.getElementById('badge-fail').textContent = 'Gagal: ' + failCount + ' FAIL';
+        document.getElementById('last-run-info').textContent = 'Terakhir dijalankan: ' + nowStr;
+        document.getElementById('run-count-info').textContent = 'Eksekusi ke-' + runCount;
 
         var tbody = document.getElementById('test-tbody');
         tbody.innerHTML = results.map(function (r) {
           var badge = r.isPass ? '<span class="badge-pass">PASS</span>' : '<span class="badge-fail">FAIL</span>';
-          return `
-            <tr>
-              <td><code>${r.id}</code></td>
-              <td><strong>${r.name}</strong></td>
-              <td>${r.expected}</td>
-              <td>${r.actual}</td>
-              <td class="status-cell">${badge}</td>
-            </tr>
-          `;
+          return (
+            '<tr>' +
+              '<td><code>' + r.id + '</code></td>' +
+              '<td><strong>' + r.name + '</strong></td>' +
+              '<td>' + r.expected + '</td>' +
+              '<td>' + r.actual + '</td>' +
+              '<td class="status-cell">' + badge + '</td>' +
+            '</tr>'
+          );
         }).join('');
 
         window.SCENARIO_RESULTS = {
           total: results.length,
           passed: passCount,
           failed: failCount,
+          runCount: runCount,
+          lastRun: nowStr,
           results: results
         };
+
+        return window.SCENARIO_RESULTS;
       }
 
-      document.addEventListener('DOMContentLoaded', runAllScenarios);
-      document.getElementById('btn-rerun').addEventListener('click', runAllScenarios);
+      function handleRerunClick() {
+        var btn = document.getElementById('btn-rerun');
+        var tbody = document.getElementById('test-tbody');
+        if (!btn || !tbody) return;
+
+        btn.disabled = true;
+        btn.textContent = '⏳ Menjalankan Ulang...';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:18px; color:#475569;">Sedang mengevaluasi ulang 10 skenario...</td></tr>';
+
+        setTimeout(function () {
+          var summary = executeAllScenarios();
+          btn.disabled = false;
+          btn.textContent = '🔄 Jalankan Ulang Seluruh Skenario';
+
+          var allPassed = (summary.failed === 0 && summary.passed === summary.total);
+          showToast(
+            'Pengujian selesai (' + summary.lastRun + '): ' + summary.passed + ' PASS, ' + summary.failed + ' FAIL.',
+            allPassed
+          );
+        }, 150);
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        executeAllScenarios();
+        var rerunBtn = document.getElementById('btn-rerun');
+        if (rerunBtn) {
+          rerunBtn.addEventListener('click', handleRerunClick);
+        }
+      });
     })();
   </script>
 </body>
